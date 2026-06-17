@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<launch>
+  <let name="urdf_xacro"
+       value="$(find-pkg-share myrobot_moveit_config)/config/myrobot.urdf.xacro" />
+
+  <!-- robot_state_publisher: parses xacro and publishes /robot_description -->
+  <node pkg="robot_state_publisher" exec="robot_state_publisher">
+    <param name="use_sim_time" value="true"/>
+    <param name="robot_description"
+           value="$(command 'xacro $(var urdf_xacro)')" type="str" />
+  </node>
+
+  <!-- Spawn the robot into Gazebo using /robot_description topic -->
+  <node pkg="ros_gz_sim" exec="create"
+        args="-topic /robot_description -name myrobot -z 0.1" />
+
+  <!-- joint_state_broadcaster spawner -->
+  <node pkg="controller_manager" exec="spawner"
+        args="joint_state_broadcaster -c /controller_manager" />
+
+  <!-- rviz2 -->
+  <node pkg="rviz2" exec="rviz2" name="rviz2"
+        args="-d $(find-pkg-share myrobot)/config/config.rviz">
+    <param name="use_sim_time" value="true"/>
+  </node>
+
+</launch>
